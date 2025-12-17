@@ -35,10 +35,14 @@ target_include_directories(${TSL_LIBRARY_NAME} PRIVATE ${PG_INCLUDEDIR})
 target_compile_definitions(${TSL_LIBRARY_NAME} PUBLIC TS_TSL)
 target_compile_definitions(${TSL_LIBRARY_NAME} PUBLIC TS_SUBMODULE)
 
-if(WIN32)
-  target_link_libraries(${TSL_LIBRARY_NAME} ${PG_LIBDIR}/libpq.lib)
-else()
-  target_link_libraries(${TSL_LIBRARY_NAME} pq)
+# Don't link libpq when building for Emscripten/WASM - it pulls in stdio globals
+# (stderr, stdout, stdin) that are problematic for WASM side modules
+if(NOT EMSCRIPTEN)
+  if(WIN32)
+    target_link_libraries(${TSL_LIBRARY_NAME} ${PG_LIBDIR}/libpq.lib)
+  else()
+    target_link_libraries(${TSL_LIBRARY_NAME} pq)
+  endif()
 endif()
 
 install(TARGETS ${TSL_LIBRARY_NAME} DESTINATION ${PG_PKGLIBDIR})
